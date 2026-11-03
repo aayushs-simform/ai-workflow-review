@@ -1,0 +1,11 @@
+{
+  "name": "ai-workflow-review",
+  "owner": { "name": "Aayush Solanki" },
+  "plugins": [
+    {
+      "name": "ai-workflow-review",
+      "source": "./",
+      "description": "Self-check for the AI workflow review that writes an Excel file for the reviewer."
+    }
+  ]
+}
