@@ -13,6 +13,7 @@ Rules:
 - Never ask the user anything and never rely on what they would say. Every answer comes from data.
 - Do not give a verdict, rating or flag about the developer. Record answers, evidence and confidence; the reviewer decides. Feedback on the quality of a skill file is allowed and expected (see Step 1b), but it describes the file, not the person.
 - Cite concrete evidence (path, commit, count, date) for every answer.
+- Every answer, Yes or No (and N/A, No data), carries a full explanation in plain language: what was checked, why it was considered Yes or No, and, for anything that is not Yes, what is missing. Example for S2: `No: CLAUDE.md exists at the repo root but is untracked (git ls-files returns nothing) and the last edit was 94 days ago while the repo had 212 commits since; it names `npm run lint:all`, which is not in package.json. To become Yes: commit it and refresh the stale commands.` Never write a bare Yes/No, and never reuse one generic sentence across items.
 - Direct evidence gives a definite Yes/No. When only an indirect signal exists, answer from the proxy, label the method `Proxy` and say which signal. Use `No data` only when no signal exists at all (for example no transcripts).
 - Phase credit goes by what a skill does, never by what it is called. A custom skill (user, project or team plugin) that does the job of a phase counts for that phase, whatever its name. Never report a phase as unused only because no skill with a standard name ran.
 - Privacy: from session transcripts and `~/.claude/history.jsonl` compute counts, dates, sizes and tool/skill names only. Any text comparison (for example repeated prompts) runs locally and only the resulting count is recorded; never store or print conversation text.
@@ -129,7 +130,12 @@ Build `ai-workflow-review-<developer-slug>-<YYYY-MM-DD>.xlsx` in the project roo
 
 Cells hold `Yes`, `No`, `N/A (reason)`, `No data`, or for E items the option text. The three count columns are numbers.
 
-**Sheet "Evidence"**: one row per item (W, S, P, H, E): `ID | Item | Answer | Method (Direct or Proxy or No data) | Confidence (High, Medium, Low) | Evidence`. Evidence names the concrete finding and, for proxies, the signal used and its numbers.
+**Sheet "Evidence"**: one row per item (W, S, P, H, E): `ID | Item | What was checked | Answer | Why this answer | To become Yes | Method (Direct or Proxy or No data) | Confidence (High, Medium, Low) | Evidence`.
+- `What was checked`: the criteria applied, in one or two sentences (for S2: tracked in git, updated recently relative to repo activity, mentioned commands and paths still exist).
+- `Why this answer`: for Yes, which criteria were met and by what; for No, which criterion failed and what was found instead (or that nothing was found, and where you looked); for N/A, the reason; for No data, which signal was missing. Write full sentences with the concrete numbers, dates and paths.
+- `To become Yes`: the specific missing step for No, N/A-by-absence and No data answers (for example `Run /ai-workflow-review inside this repo after running Wingman on it`); `None` for Yes. For E items write what the next better option would need.
+- `Evidence`: the raw findings (path, commit, counts, dates) and, for proxies, the signal used and its numbers.
+Also attach the `Why this answer` text as a cell comment on the matching answer cell in the "Review" sheet, so the reviewer sees the reason without switching sheets.
 
 **Sheet "Inventory"**: the table from Step 2 with columns `Type | Name | Source | Scope | Use case | Used (30d) | Used (7d) | Last used | Phase | Custom`. Add an auto-filter and group-friendly sorting.
 
