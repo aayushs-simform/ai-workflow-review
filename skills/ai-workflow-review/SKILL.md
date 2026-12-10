@@ -20,7 +20,7 @@ Rules:
 - Read-only on the project, config, plugins and Wingman data. The only file you create is the Excel output.
 - Wingman data (`W` items) is private: read only file names, sizes, mtimes, log line levels and the numeric/meta fields of report JSON (`generatedAt`, `filter`, `meta`, and numeric counts such as `occurrences`). Never read or print report `examples`, `details`, `facts`, the `mentor/` lessons or `electronav.db`.
 
-Windows: "last week" = 7 days, "recent" = 30 days. Transcripts: `~/.claude/projects/<project path with / and . replaced by ->/*.jsonl`. Use the current project's folder; if it has fewer than 3 files in the last 30 days also scan all project folders and note that in the evidence. Also include the same repo's worktree folders (`<project folder>--claude-worktrees-*`) and nested repos/sub-projects under the target path, since work often runs there. `~/.claude/history.jsonl` (`display`, `timestamp`, `project`, `sessionId`) holds every prompt typed, even from sessions whose transcripts were cleaned up; use it for prompt counts and typed slash commands. Parse the jsonl with a small python script (json per line: `type`, `timestamp`, `message.content[]` items with `type: tool_use`, `name`, `input`) rather than raw grep where counting matters.
+Windows: "last week" (also "last-week", as in the H2 and E1 labels, which keep their wording so the finalize sheet still matches) = the last 15 days, "recent" = 30 days. Transcripts: `~/.claude/projects/<project path with / and . replaced by ->/*.jsonl`. Use the current project's folder; if it has fewer than 3 files in the last 30 days also scan all project folders and note that in the evidence. Also include the same repo's worktree folders (`<project folder>--claude-worktrees-*`) and nested repos/sub-projects under the target path, since work often runs there. `~/.claude/history.jsonl` (`display`, `timestamp`, `project`, `sessionId`) holds every prompt typed, even from sessions whose transcripts were cleaned up; use it for prompt counts and typed slash commands. Parse the jsonl with a small python script (json per line: `type`, `timestamp`, `message.content[]` items with `type: tool_use`, `name`, `input`) rather than raw grep where counting matters.
 
 ## Step 0: Skill catalog (do this before any phase item)
 
@@ -60,7 +60,7 @@ A skill may serve more than one phase; credit each. Record the skill used (custo
 
 **Habits (H1-H5)**
 - H1 explains workflow end to end → Yes if at least 3 phases (P1-P5) appear in recent sessions in order for the same feature/branch, or in the same session chain. Proxy.
-- H2 used workflow on last week's tasks → at least one phase skill in a last-week session tied to real commits that week. Direct.
+- H2 used workflow on last week's tasks → at least one phase skill in a last-week session tied to real commits in the same 15-day window. Direct.
 - H3 fresh sessions per task → median session size and count: many bounded sessions, few giant ones, `/clear` or handoff use = Yes. Direct.
 - H4 proper agent loops → loops (`ralph`, `/loop`, ScheduleWakeup, iteration limits) with a stop condition in the prompt or config. If no loops were ever run, answer `N/A (no loops run)`. Direct.
 - H5 tries new features/tools → anything new in the last 30 days: plugins, skills, MCP servers or agents added (mtimes under `~/.claude`, `installedAt` in installed_plugins.json) or first-time use in transcripts. Direct.
@@ -101,7 +101,7 @@ After all subagents finish, merge their output into the catalog: set each custom
 
 ## Step 1c: Behaviour from prompts and sessions
 
-From `history.jsonl` and the transcripts (counts only, computed locally) record, for last 7 days and 30 days: prompts, active days, sessions, prompts per session (median, max), typed slash commands by name, `/clear` `/compact` `/rewind` `/new` `/resume` counts, plan-mode entries, interrupt markers, near-duplicate consecutive prompts, prompts per project, share of sessions that invoked at least one skill (any scope), share that invoked a custom skill, and per phase the number of prompts whose first words match phase intent (spec/PRD/design, ticket/issue/story/task, review, implement) with no skill invoked in that session. These feed H1-H5, E1-E2, E5, E9 and the phase notes; cite the numbers in Evidence. Never store or print prompt text.
+From `history.jsonl` and the transcripts (counts only, computed locally) record, for the last 15 days and 30 days: prompts, active days, sessions, prompts per session (median, max), typed slash commands by name, `/clear` `/compact` `/rewind` `/new` `/resume` counts, plan-mode entries, interrupt markers, near-duplicate consecutive prompts, prompts per project, share of sessions that invoked at least one skill (any scope), share that invoked a custom skill, and per phase the number of prompts whose first words match phase intent (spec/PRD/design, ticket/issue/story/task, review, implement) with no skill invoked in that session. These feed H1-H5, E1-E2, E5, E9 and the phase notes; cite the numbers in Evidence. Never store or print prompt text.
 
 ## Step 2: Inventory (one row per tool)
 
@@ -119,7 +119,7 @@ Discover everything installed or configured, then count real usage from transcri
 | Rule | `CLAUDE.md` (user + project + nested), `.claude/rules/*` | n/a (set Used to `n/a`) |
 | Hook | `hooks` in settings files | n/a |
 
-Use the Step 0 catalog (all scopes, including personal `~/.claude/skills`) as the source of skill, command and agent rows. For each row record: Type, Name, Source (`user`, `project`, plugin name, or `External`), Scope (`global`/`project`), Use case (one short line taken from the frontmatter `description` or the first sentence of the file; keep it under 120 characters), Used (30d), Used (7d), Last used (date, or `Never`), Phase (P1-P5 from Step 1b, or empty), Custom (`Yes`/`No`). Used counts include every alias (plugin-prefixed, project-prefixed, slash form, history). Sort by Type then Used (30d) descending. Include unused items; `0` / `Never` is useful information for the reviewer.
+Use the Step 0 catalog (all scopes, including personal `~/.claude/skills`) as the source of skill, command and agent rows. For each row record: Type, Name, Source (`user`, `project`, plugin name, or `External`), Scope (`global`/`project`), Use case (one short line taken from the frontmatter `description` or the first sentence of the file; keep it under 120 characters), Used (30d), Used (15d), Last used (date, or `Never`), Phase (P1-P5 from Step 1b, or empty), Custom (`Yes`/`No`). Used counts include every alias (plugin-prefixed, project-prefixed, slash form, history). Sort by Type then Used (30d) descending. Include unused items; `0` / `Never` is useful information for the reviewer.
 
 ## Step 3: Write the Excel file
 
@@ -137,11 +137,11 @@ Cells hold `Yes`, `No`, `N/A (reason)`, `No data`, or for E items the option tex
 - `Evidence`: the raw findings (path, commit, counts, dates) and, for proxies, the signal used and its numbers.
 Also attach the `Why this answer` text as a cell comment on the matching answer cell in the "Review" sheet, so the reviewer sees the reason without switching sheets.
 
-**Sheet "Inventory"**: the table from Step 2 with columns `Type | Name | Source | Scope | Use case | Used (30d) | Used (7d) | Last used | Phase | Custom`. Add an auto-filter and group-friendly sorting.
+**Sheet "Inventory"**: the table from Step 2 with columns `Type | Name | Source | Scope | Use case | Used (30d) | Used (15d) | Last used | Phase | Custom`. Add an auto-filter and group-friendly sorting.
 
-**Sheet "Skill Review"**: one row per custom skill from Step 1b: `Skill | Scope | Path | Phases | Phase basis | Phase confidence | Used (30d) | Used (7d) | Score (0-100) | Strengths | Issues | Improvements`. Sort by Score ascending so the skills with most room to improve come first. Below the table, add a blank row and a short "Cross-skill findings" block (overlaps, duplicates, shareable skills, unused skills), one finding per row.
+**Sheet "Skill Review"**: one row per custom skill from Step 1b: `Skill | Scope | Path | Phases | Phase basis | Phase confidence | Used (30d) | Used (15d) | Score (0-100) | Strengths | Issues | Improvements`. Sort by Score ascending so the skills with most room to improve come first. Below the table, add a blank row and a short "Cross-skill findings" block (overlaps, duplicates, shareable skills, unused skills), one finding per row.
 
-**Sheet "Behaviour"**: `Metric | Last 7 days | Last 30 days | Source` with the Step 1c numbers (numbers only, no prompt text).
+**Sheet "Behaviour"**: `Metric | Last 15 days | Last 30 days | Source` with the Step 1c numbers (numbers only, no prompt text).
 
 **Formatting**: bold frozen header on every sheet, wrapped text, sensible widths. Shade `Proxy` rows light blue and `No data` rows light yellow on "Evidence" and the matching cells on "Review" so the reviewer sees what rests on weaker signals.
 
