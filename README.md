@@ -1,6 +1,6 @@
 # ai-workflow-review
 
-Claude Code plugin with a self-check for the AI workflow review. It verifies setup, workflow phases, habits and efficiency from `~/.claude`, the project and git history, then writes an Excel file (Review, Evidence and Inventory sheets) to share with the reviewer.
+Claude Code plugin with a self-check for the AI workflow review. It verifies Wingman usage (installed, run on the project, recommendations applied), setup, workflow phases, habits and efficiency from `~/.claude`, the project and git history, then writes an Excel file (Review, Evidence and Inventory sheets) to share with the reviewer.
 
 ## Install
 

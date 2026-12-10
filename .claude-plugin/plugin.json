@@ -1,5 +1,5 @@
 {
   "name": "ai-workflow-review",
-  "version": "0.1.0",
-  "description": "Self-check for the AI workflow review: verifies setup, phases, habits and efficiency from ~/.claude, the project and git, then writes an Excel file to share with the reviewer."
+  "version": "0.2.0",
+  "description": "Self-check for the AI workflow review: verifies Wingman use, setup, phases, habits and efficiency, deep-reviews custom skills, from ~/.claude, the project and git, then writes an Excel file to share with the reviewer."
 }
